@@ -52,13 +52,13 @@
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.02);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.03);
   --shadow-lg: 0 12px 32px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.03);
-  --text-xs: 0.6875rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.0625rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 2rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.5rem;
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -684,6 +684,11 @@ body {
 @keyframes slideUp {
   from { transform: translateY(60px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+@keyframes cardFlip {
+  0% { transform: scale(0.3) rotateY(180deg); opacity: 0; }
+  50% { transform: scale(1.1) rotateY(90deg); opacity: 0.8; }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
 }
 .celebration-card h2 {
   font-size: var(--text-xl);
@@ -1594,17 +1599,37 @@ body {
     else renderWriteQuestion();
   }
 
+  // Toy Story characters for card draw
+  var TOY_CHARACTERS = [
+    { name: '胡迪', emoji: '\u{1F920}', color: '#8B4513', desc: '勇敢的警长！' },
+    { name: '巴斯光年', emoji: '\u{1F680}', color: '#4A90D9', desc: '飞向宇宙，浩瀚无垠！' },
+    { name: '翠丝', emoji: '\u{1F920}', color: '#E74C3C', desc: '活泼的牛仔女孩！' },
+    { name: '三眼仔', emoji: '\u{1F47D}', color: '#27AE60', desc: '来自比萨星球！' },
+    { name: '火腿', emoji: '\u{1F416}', color: '#F39C12', desc: '存钱罐小猪！' },
+    { name: '抱抱龙', emoji: '\u{1F996}', color: '#2ECC71', desc: '最温柔的恐龙！' },
+    { name: '弹簧狗', emoji: '\u{1F415}', color: '#D4A574', desc: '忠诚的好朋友！' },
+    { name: '草莓熊', emoji: '\u{1F43B}', color: '#E91E63', desc: '香香甜甜的抱抱！' },
+  ];
+
   function showCelebration() {
     var correct = state.results.filter(function(r) { return r; }).length;
     var total = state.results.length;
     var ratio = correct / total;
     var stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0;
     state.levelStars[state.currentLevel] = Math.max(state.levelStars[state.currentLevel], stars);
-    var starsHtml = '';
-    for (var i = 0; i < 3; i++) {
-      starsHtml += '<span class="' + (i < stars ? 'star-on' : 'star-off') + '">&#9733;</span>';
-    }
-    document.getElementById('celebStars').innerHTML = starsHtml;
+
+    // Draw a random Toy Story character
+    var charIdx = Math.floor(Math.random() * TOY_CHARACTERS.length);
+    var character = TOY_CHARACTERS[charIdx];
+
+    var cardHtml = '<div class="card-draw" style="animation: cardFlip 0.6s cubic-bezier(0.34,1.56,0.64,1);">' +
+      '<div class="card-front" style="font-size:4rem;line-height:1;">' + character.emoji + '</div>' +
+      '<div class="card-name" style="font-size:var(--text-xl);font-weight:700;color:' + character.color + ';margin-top:var(--space-sm);">' + character.name + '</div>' +
+      '<div class="card-desc" style="font-size:var(--text-sm);color:var(--system-secondary);margin-top:var(--space-xs);">' + character.desc + '</div>' +
+      '</div>';
+
+    document.getElementById('celebStars').innerHTML = cardHtml;
+
     var titles = ['继续加油！', '做得不错！', '非常棒！', '太厉害了！'];
     document.getElementById('celebTitle').textContent = titles[stars];
     var texts = [
